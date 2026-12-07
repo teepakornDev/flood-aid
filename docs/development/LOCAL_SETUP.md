@@ -32,6 +32,7 @@ To run the apps in separate terminals, use `pnpm --filter @floodaid/api start:de
 |---|---|
 | Web | [localhost:3000](http://localhost:3000) |
 | Flood reports map | [localhost:3000/map](http://localhost:3000/map) |
+| Flood map prototype with sample data | [localhost:3100](http://localhost:3100) |
 | New flood report | [localhost:3000/report/new](http://localhost:3000/report/new) |
 | Staff sign-in | [localhost:3000/admin/login](http://localhost:3000/admin/login) |
 | Local SOS simulation | [localhost:3000/sos/new](http://localhost:3000/sos/new) |
@@ -43,6 +44,14 @@ To run the apps in separate terminals, use `pnpm --filter @floodaid/api start:de
 | PostgreSQL | `127.0.0.1:5433` |
 
 The web home page checks API readiness on each request. It reports when the API is unreachable or PostGIS is unavailable. Refresh the page after restoring the connection.
+
+## Run the flood map prototype
+
+After running `pnpm install --frozen-lockfile` at the workspace root, start [the prototype](http://localhost:3100) with `pnpm dev:prototype`. The app in `apps/prototype` uses bundled sample data and a bundled basemap, so it runs without the API or PostgreSQL.
+
+The navigation and action links open the main FloodAid website, which defaults to `http://localhost:3000`. Set `NEXT_PUBLIC_FLOODAID_WEB_URL` in `apps/prototype/.env.local` before starting dev or building to use a different HTTP(S) origin. See [the example](../../apps/prototype/.env.example).
+
+Build with `pnpm --filter @floodaid/prototype build` and serve that build locally with `pnpm --filter @floodaid/prototype start`.
 
 ## Create a staff account
 

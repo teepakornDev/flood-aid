@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "pnpm --filter @floodaid/api --filter @floodaid/web --parallel run dev",
+    "dev:prototype": "pnpm --filter @floodaid/prototype dev",
     "build": "pnpm -r build",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
