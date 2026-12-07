@@ -60,6 +60,7 @@ The staff queue includes the submitted description and the same approximate coor
 - `/report/new` supports GPS, map pin selection, and keyboard-accessible coordinate fields. It shows a review and waits for a server receipt. A timeout keeps the same draft for retry and shows that confirmation is unavailable.
 - `/admin/flood-reports` filters the staff queue by status. Choose a decision and reason for pending reports, or open review history for a decided report.
 - The default map centers near Hat Yai and uses a bundled Natural Earth basemap with approximate Southeast Asia country boundaries plus major roads and lakes in and around Thailand. It uses 1:50m Admin 0 Countries, 1:10m Roads, and 1:10m Lakes from the Natural Earth v5.1.2 data release. Set `NEXT_PUBLIC_MAP_STYLE_URL` for approved street-level tiles. [Natural Earth source](https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2/geojson) · [Terms of use](https://www.naturalearthdata.com/about/terms-of-use/)
+- The standalone `apps/prototype` workspace demonstrates the responsive public map with synthetic observations and illustrative flood areas around the lower Chao Phraya basin. Province, severity and verification filters update the markers, list and scenario counts together. Its report and SOS buttons link to the main web app. [Run the prototype](../../development/LOCAL_SETUP.md#run-the-flood-map-prototype).
 
 ## Business rules
 

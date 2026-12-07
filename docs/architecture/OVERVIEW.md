@@ -64,6 +64,7 @@ floodaid/
 │   ├── web/
 │   │   ├── .env.example
 │   │   └── src/{app,components,features,lib}
+│   ├── prototype/          # Standalone demo using synthetic data and a bundled basemap
 │   └── api/
 │       ├── .env.example
 │       └── src/{modules,common,database}
