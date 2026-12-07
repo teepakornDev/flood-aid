@@ -3,13 +3,15 @@
 import type { FloodSeverity } from "@floodaid/contracts";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { PrototypeIcon as Icon } from "./prototype-icon";
-import { areas, levels, overview, sampleReports, severityOrder, type Area, type SampleReport } from "./scenario";
+import { elapsedMinutes, formatAge, formatClock } from "../demo/clock";
+import { useDemoState } from "../demo/demo-store";
+import { Icon } from "../ui/icon";
+import { areas, levels, overview, roadLabels, severityOrder, STALE_AFTER_MINUTES, type Area, type SampleReport } from "./scenario";
 import { ScenarioMap } from "./scenario-map";
 import styles from "./prototype.module.css";
 
-function reportAge(minutes: number) {
-  return minutes < 60 ? `${minutes} นาทีที่แล้ว` : `${Math.floor(minutes / 60)} ชั่วโมงที่แล้ว`;
+function areaLabel(area: Area | null) {
+  return area ? areas[area].label : "นอกพื้นที่ตัวอย่าง";
 }
 
 function SeverityBadge({ severity }: { severity: FloodSeverity }) {
@@ -17,14 +19,23 @@ function SeverityBadge({ severity }: { severity: FloodSeverity }) {
   return <span className={styles.severityBadge} style={{ color, background }}>{label}</span>;
 }
 
-function ReportDetail({ report, onClose }: { report: SampleReport; onClose: () => void }) {
+function AgeLabel({ report, now }: { report: SampleReport; now: number }) {
+  const stale = elapsedMinutes(report.observedAt, now) >= STALE_AFTER_MINUTES;
+  return (
+    <span className={stale ? styles.stale : undefined}>
+      {formatAge(report.observedAt, now)}{stale && " · ข้อมูลเก่า"}
+    </span>
+  );
+}
+
+function ReportDetail({ report, now, onClose }: { report: SampleReport; now: number; onClose: () => void }) {
   return (
     <section className={styles.reportDetail} aria-label="รายละเอียดรายงาน" aria-live="polite">
       <div className={styles.detailHeader}>
         <span className={styles.detailIcon}><Icon name="pin" size={21} /></span>
         <div>
           <p className={styles.detailTitle}>{report.title}</p>
-          <p className={styles.detailArea}>{areas[report.area].label}</p>
+          <p className={styles.detailArea}>{areaLabel(report.area)} · รายงานโดยชุมชน</p>
         </div>
         <button type="button" className={styles.close} onClick={onClose} aria-label="ปิดรายละเอียดรายงาน">
           <Icon name="close" size={16} />
@@ -32,36 +43,41 @@ function ReportDetail({ report, onClose }: { report: SampleReport; onClose: () =
       </div>
       <div className={styles.detailMeta}>
         <SeverityBadge severity={report.severity} />
-        <span><Icon name="water" size={14} /> ประมาณ {report.depth} ซม.</span>
+        {report.depth !== undefined && <span><Icon name="water" size={14} /> ประมาณ {report.depth} ซม.</span>}
       </div>
       <div className={styles.detailMeta}>
         <span><Icon name={report.verified ? "shield" : "clock"} size={14} /> {report.verified ? "ตรวจสอบแล้ว" : "รอตรวจสอบ"}</span>
-        <span>{reportAge(report.minutesAgo)}</span>
+        <span>พบเมื่อ {formatClock(report.observedAt)} · <AgeLabel report={report} now={now} /></span>
       </div>
-      {report.roadClosed && <p className={styles.roadClosed}><Icon name="road" size={14} /> มีผู้รายงานว่าถนนผ่านไม่ได้</p>}
+      <p className={report.roadStatus === "IMPASSABLE" ? styles.roadClosed : styles.roadNote}>
+        <Icon name="road" size={14} /> {roadLabels[report.roadStatus]}
+      </p>
+      {report.submittedHere && <p className={styles.yourReport}><Icon name="check" size={14} /> รายงานที่คุณส่งจากต้นแบบนี้</p>}
     </section>
   );
 }
 
 export function FloodMapPrototype({ webOrigin }: { webOrigin: string }) {
+  const { reports: allReports, now, lastReportId } = useDemoState();
   const [area, setArea] = useState<Area | "all">("all");
   const [severity, setSeverity] = useState<FloodSeverity | null>(null);
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [showZones, setShowZones] = useState(true);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [view, setView] = useState({ bounds: overview });
-  const [selectedId, setSelectedId] = useState<string | null>(sampleReports[0].id);
-  const reports = useMemo(() => sampleReports.filter((report) =>
-    (area === "all" || report.area === area) &&
-    (!severity || report.severity === severity) &&
-    (!verifiedOnly || report.verified),
-  ), [area, severity, verifiedOnly]);
+  const [selectedId, setSelectedId] = useState<string | null>(lastReportId ?? allReports[0]?.id ?? null);
+  const reports = useMemo(() => allReports
+    .filter((report) =>
+      (area === "all" || report.area === area) &&
+      (!severity || report.severity === severity) &&
+      (!verifiedOnly || report.verified))
+    .toSorted((a, b) => b.observedAt - a.observedAt), [allReports, area, severity, verifiedOnly]);
   const selectedReport = reports.find((report) => report.id === selectedId);
   const stats = [
     { title: "รายงานน้ำท่วม", count: reports.length, unit: "รายงาน", icon: "list", color: "#1763c6", background: "#eaf3ff" },
     { title: "ระดับสูงและรุนแรง", count: reports.filter((report) => report.severity === "HIGH" || report.severity === "CRITICAL").length, unit: "จุด", icon: "warning", color: "#9e4b0c", background: "#fff0dd" },
     { title: "ตรวจสอบแล้ว", count: reports.filter((report) => report.verified).length, unit: "รายงาน", icon: "shield", color: "#08756d", background: "#e4f6f0" },
-    { title: "ถนนผ่านไม่ได้", count: reports.filter((report) => report.roadClosed).length, unit: "จุด", icon: "road", color: "#b62e3e", background: "#ffeaec" },
+    { title: "ถนนผ่านไม่ได้ (ชุมชนแจ้ง)", count: reports.filter((report) => report.roadStatus === "IMPASSABLE").length, unit: "จุด", icon: "road", color: "#b62e3e", background: "#ffeaec" },
   ] as const;
 
   function changeArea(nextArea: Area | "all") {
@@ -82,22 +98,7 @@ export function FloodMapPrototype({ webOrigin }: { webOrigin: string }) {
   }
 
   return (
-    <div className={styles.shell}>
-      <header className={styles.header}>
-        <div className={styles.headerInner}>
-          <Link className={styles.brand} href="/">
-            <span className={styles.brandMark}><Icon name="brand" size={26} /></span>
-            <span>FloodAid <small>THAILAND</small></span>
-          </Link>
-          <nav className={styles.nav} aria-label="เมนูหลัก">
-            <a href={`${webOrigin}/`}><Icon name="home" size={16} /> หน้าแรก</a>
-            <Link href="/" aria-current="page"><Icon name="pin" size={17} /> แผนที่น้ำท่วม</Link>
-            <a href={`${webOrigin}/sos`}><Icon name="list" size={16} /> ติดตาม SOS</a>
-          </nav>
-          <a className={styles.liveLink} href={`${webOrigin}/map`}><Icon name="arrow" size={16} /> แผนที่หลัก</a>
-        </div>
-      </header>
-
+    <div className={styles.vars}>
       <main className={styles.main}>
         <section className={styles.intro} aria-labelledby="prototype-title">
           <div>
@@ -108,17 +109,23 @@ export function FloodMapPrototype({ webOrigin }: { webOrigin: string }) {
             <p>สำรวจจุดน้ำท่วม ระดับน้ำ และสภาพถนนจากรายงานชุมชน</p>
           </div>
           <div className={styles.actions}>
-            <a className={styles.reportAction} href={`${webOrigin}/report/new`}><Icon name="plus" /> แจ้งน้ำท่วม</a>
-            <a className={styles.sosAction} href={`${webOrigin}/sos/new`}><Icon name="sos" /> ทดสอบ SOS</a>
+            <Link className={styles.reportAction} href="/report/new"><Icon name="plus" /> แจ้งน้ำท่วม</Link>
+            <Link className={styles.sosAction} href="/sos/new"><Icon name="sos" /> ขอความช่วยเหลือ</Link>
           </div>
         </section>
 
-        <p className={styles.notice}><Icon name="info" size={17} /> ต้นแบบใช้ข้อมูลจำลองสำหรับทดลองหน้าจอ กรุณาใช้ประกาศจากหน่วยงานในพื้นที่ประกอบการเดินทาง</p>
+        <p className={styles.notice}>
+          <Icon name="info" size={17} />
+          <span>
+            ต้นแบบใช้ข้อมูลจำลอง รายงานมาจากชุมชน ไม่ใช่ประกาศทางการหรือการยืนยันว่าเส้นทางปลอดภัย แผนที่นี้ไม่แสดงตำแหน่งคำขอ SOS
+            {" "}<a href={`${webOrigin}/map`}>เปิดแผนที่จากระบบหลัก</a>
+          </span>
+        </p>
 
         <section className={styles.stats} aria-labelledby="situation-title">
           <div className={styles.statsHeading}>
             <h2 id="situation-title"><Icon name="chart" /> สรุปสถานการณ์</h2>
-            <p>สถานการณ์จำลอง ณ 14.20 น.</p>
+            <p>สถานการณ์จำลอง ณ {formatClock(now)}</p>
           </div>
           <dl className={styles.statList}>
             {stats.map(({ title, count, unit, icon, color, background }) => (
@@ -192,7 +199,7 @@ export function FloodMapPrototype({ webOrigin }: { webOrigin: string }) {
                 </button>
               </div>
             </div>
-            {selectedReport && <ReportDetail report={selectedReport} onClose={() => setSelectedId(null)} />}
+            {selectedReport && <ReportDetail report={selectedReport} now={now} onClose={() => setSelectedId(null)} />}
             <div className={styles.legend}>
               <h3>ระดับน้ำท่วมจำลอง</h3>
               <ul>
@@ -206,11 +213,11 @@ export function FloodMapPrototype({ webOrigin }: { webOrigin: string }) {
 
         <section className={styles.reports} aria-labelledby="report-list-title">
           <div className={styles.reportsHeading}>
-            <h2 id="report-list-title"><Icon name="list" /> รายงานตัวอย่าง</h2>
-            <span role="status">{reports.length} รายงาน</span>
+            <h2 id="report-list-title"><Icon name="list" /> รายงานล่าสุด</h2>
+            <span role="status">{reports.length} รายงาน · เรียงตามเวลาที่พบ</span>
           </div>
           {reports.length === 0 ? (
-            <div className={styles.empty}>ไม่พบรายงานตัวอย่างตามตัวกรอง <button type="button" onClick={resetFilters}>ล้างตัวกรอง</button></div>
+            <div className={styles.empty}>ไม่พบรายงานตามตัวกรอง <button type="button" onClick={resetFilters}>ล้างตัวกรอง</button></div>
           ) : (
             <ul className={styles.reportList}>
               {reports.map((report) => (
@@ -221,7 +228,10 @@ export function FloodMapPrototype({ webOrigin }: { webOrigin: string }) {
                   }}>
                     <span className={styles.reportText}>
                       <strong>{report.title}</strong>
-                      <span>{areas[report.area].label} · {reportAge(report.minutesAgo)}</span>
+                      <span>
+                        {areaLabel(report.area)} · <AgeLabel report={report} now={now} />
+                        {report.verified ? " · ตรวจสอบแล้ว" : " · รอตรวจสอบ"}
+                      </span>
                     </span>
                     <SeverityBadge severity={report.severity} />
                   </button>

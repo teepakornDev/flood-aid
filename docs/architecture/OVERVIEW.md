@@ -64,7 +64,7 @@ floodaid/
 │   ├── web/
 │   │   ├── .env.example
 │   │   └── src/{app,components,features,lib}
-│   ├── prototype/          # Standalone demo using synthetic data and a bundled basemap
+│   ├── prototype/          # Standalone UX prototype: public, SOS and staff screens on in-memory synthetic data
 │   └── api/
 │       ├── .env.example
 │       └── src/{modules,common,database}

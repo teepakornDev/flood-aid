@@ -1,0 +1,11 @@
+.picker { display: grid; gap: 10px; }
+.map, .mapTall { position: relative; overflow: hidden; height: 260px; border: 1px solid #dce5ef; border-radius: 11px; background: #e6eee2; isolation: isolate; }
+.mapTall { height: 340px; }
+.canvas { position: absolute; inset: 0; cursor: crosshair; }
+.canvas :global(.maplibregl-canvas) { max-width: none; }
+.canvas :global(.maplibregl-ctrl-group button) { width: 40px; height: 40px; }
+.hint, .fallback { position: absolute; z-index: 2; left: 8px; padding: 6px 9px; border: 1px solid #dce5ef; border-radius: 7px; background: #fffffff0; color: #4b5d75; font-size: 12px; font-weight: 700; pointer-events: none; }
+.hint { bottom: 8px; }
+.fallback { top: 8px; }
+.pin { width: 30px; height: 30px; border: 3px solid white; border-radius: 50% 50% 50% 4px; background: #b82d40; box-shadow: 0 2px 6px #233b6466; transform: rotate(-45deg); }
+.extra { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border: 2px solid white; border-radius: 6px; color: white; background: #253b5a; box-shadow: 0 1px 4px #233b6455; font: 750 11px "Leelawadee UI", "Noto Sans Thai", sans-serif; white-space: nowrap; }

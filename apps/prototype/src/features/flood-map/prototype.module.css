@@ -1,40 +1,12 @@
-.shell {
+.vars {
   --blue: #175fc3;
   --ink: #14243c;
   --muted: #4b5d75;
   --line: #dce5ef;
   --surface: #f5f8fc;
-  min-height: 100vh;
-  color: var(--ink);
-  background: var(--surface);
-  font-family: "Leelawadee UI", "Noto Sans Thai", system-ui, sans-serif;
 }
 
-.shell :is(a, button, summary, input, select):focus-visible {
-  outline: 2px solid #175fc3;
-  outline-offset: 3px;
-}
-
-.header { border-bottom: 1px solid var(--line); background: white; }
-.headerInner, .main { max-width: 1480px; margin-inline: auto; padding-inline: clamp(14px, 3.5vw, 52px); }
-.headerInner { display: flex; gap: 28px; align-items: center; min-height: 65px; }
-.brand { display: inline-flex; gap: 9px; align-items: center; font-size: 23px; font-weight: 850; letter-spacing: -.045em; line-height: 1; }
-.brand small { display: block; padding-top: 4px; color: var(--muted); font-size: 9px; font-weight: 750; letter-spacing: .16em; }
-.brandMark, .headingIcon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 42px;
-  height: 42px;
-  border-radius: 11px;
-  color: white;
-  background: var(--blue);
-}
-.nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.nav a, .liveLink { display: inline-flex; gap: 7px; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--muted); font-size: 14px; font-weight: 700; }
-.nav a:hover, .liveLink:hover { background: var(--surface); }
-.nav a[aria-current] { color: #1555ad; background: #e9f3ff; }
-.liveLink { margin-left: auto; white-space: nowrap; }
+.main { max-width: 1480px; margin-inline: auto; padding-inline: clamp(14px, 3.5vw, 52px); }
 .main { padding-top: 25px; padding-bottom: 44px; }
 .intro { display: flex; gap: 18px; justify-content: space-between; align-items: center; }
 .pageHeading { display: flex; align-items: center; gap: 12px; }
@@ -49,6 +21,7 @@
 .sosAction:hover { background: #9d2032; }
 .notice { display: flex; align-items: start; gap: 8px; margin-top: 15px; padding: 9px 12px; border: 1px solid #cedff5; border-radius: 8px; background: #eef5ff; color: #2a4f79; font-size: 13px; line-height: 1.6; }
 .notice svg { flex: none; margin-top: 2px; }
+.notice a { font-weight: 750; text-decoration: underline; }
 .stats { display: flex; gap: 14px; align-items: stretch; margin-block: 16px; }
 .statsHeading { display: flex; flex: none; flex-direction: column; justify-content: center; padding-right: 9px; }
 .statsHeading h2, .filterHeader h2, .reportsHeading h2 { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; }
@@ -127,7 +100,11 @@
 .close:hover { background: var(--surface); }
 .detailMeta { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-top: 8px; color: var(--muted); font-size: 12px; font-weight: 600; }
 .detailMeta span, .roadClosed { display: inline-flex; align-items: center; gap: 4px; }
-.roadClosed { margin-top: 6px; color: #a42436; font-size: 12px; font-weight: 700; }
+.roadClosed, .roadNote, .yourReport { margin-top: 6px; font-size: 12px; font-weight: 700; }
+.roadClosed { color: #a42436; }
+.roadNote { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); }
+.yourReport { display: flex; align-items: center; gap: 4px; color: #08756d; }
+.stale { color: #8a5300; font-weight: 750; }
 .severityBadge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 5px; font-size: 12px; font-weight: 750; white-space: nowrap; }
 .legend { position: absolute; z-index: 2; bottom: 37px; left: 12px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: #fffffff5; box-shadow: 0 2px 8px #1b3f6014; pointer-events: none; }
 .legend h3 { margin-bottom: 4px; font-size: 12px; font-weight: 850; }
@@ -153,10 +130,6 @@
 }
 
 @media (max-width: 740px) {
-  .headerInner { min-height: 56px; gap: 8px; }
-  .brand { font-size: 20px; }
-  .brandMark { width: 36px; height: 36px; }
-  .nav { display: none; }
   .main { padding-top: 15px; padding-bottom: 91px; }
   .pageHeading { gap: 8px; }
   .headingIcon { width: 36px; height: 36px; }
