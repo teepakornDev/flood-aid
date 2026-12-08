@@ -1,7 +1,8 @@
-import type { FloodBounds, FloodSeverity } from "@floodaid/contracts";
+import type { FloodBounds, FloodSeverity, RoadStatus } from "@floodaid/contracts";
 import type { GeoJSONSource } from "maplibre-gl";
+import { minutesAgo } from "../demo/clock";
 
-type MapPoint = [longitude: number, latitude: number];
+export type MapPoint = [longitude: number, latitude: number];
 
 export const overview: FloodBounds = [100.23, 13.54, 101.16, 14.44];
 
@@ -24,30 +25,52 @@ export const levels = {
 
 export const severityOrder: FloodSeverity[] = ["LOW", "MODERATE", "HIGH", "CRITICAL"];
 
+export const roadLabels: Record<RoadStatus, string> = {
+  UNKNOWN: "ไม่ทราบสภาพถนน",
+  PASSABLE: "ชุมชนรายงานว่ารถผ่านได้",
+  IMPASSABLE: "ชุมชนรายงานว่าถนนผ่านไม่ได้",
+};
+
+/** Reports older than this are labelled stale on the public map. */
+export const STALE_AFTER_MINUTES = 6 * 60;
+
 export type SampleReport = {
   id: string;
   title: string;
-  area: Area;
+  area: Area | null;
   point: MapPoint;
   severity: FloodSeverity;
-  depth: number;
-  minutesAgo: number;
+  roadStatus: RoadStatus;
+  depth?: number;
+  observedAt: number;
   verified: boolean;
-  roadClosed?: boolean;
+  submittedHere?: boolean;
 };
 
-export const sampleReports: SampleReport[] = [
-  { id: "lam-luk-ka", title: "ถนนลำลูกกา คลอง 7", area: "pathumThani", point: [100.786, 13.941], severity: "CRITICAL", depth: 95, minutesAgo: 12, verified: true, roadClosed: true },
-  { id: "thanyaburi", title: "รังสิต–นครนายก คลอง 6", area: "pathumThani", point: [100.722, 14.056], severity: "HIGH", depth: 62, minutesAgo: 18, verified: true },
-  { id: "nong-chok", title: "ถนนเลียบคลองสิบสอง", area: "bangkok", point: [100.886, 13.86], severity: "CRITICAL", depth: 85, minutesAgo: 24, verified: false, roadClosed: true },
-  { id: "bang-pa-in", title: "ชุมชนริมแม่น้ำบางปะอิน", area: "ayutthaya", point: [100.574, 14.231], severity: "LOW", depth: 18, minutesAgo: 28, verified: true },
-  { id: "min-buri", title: "ตลาดมีนบุรี", area: "bangkok", point: [100.734, 13.814], severity: "HIGH", depth: 52, minutesAgo: 36, verified: true },
-  { id: "lat-krabang", title: "ถนนลาดกระบัง", area: "bangkok", point: [100.802, 13.718], severity: "LOW", depth: 16, minutesAgo: 41, verified: false },
-  { id: "pak-kret", title: "ท่าน้ำปากเกร็ด", area: "nonthaburi", point: [100.472, 13.914], severity: "LOW", depth: 15, minutesAgo: 46, verified: true },
-  { id: "wang-noi", title: "ตลาดวังน้อย", area: "ayutthaya", point: [100.716, 14.225], severity: "MODERATE", depth: 34, minutesAgo: 52, verified: false },
-  { id: "sai-mai", title: "ซอยสายไหม 56", area: "bangkok", point: [100.676, 13.921], severity: "MODERATE", depth: 42, minutesAgo: 58, verified: false },
-  { id: "bang-phli", title: "คลองสำโรง บางพลี", area: "samutPrakan", point: [100.705, 13.606], severity: "LOW", depth: 12, minutesAgo: 68, verified: false },
+type Seed = Omit<SampleReport, "observedAt"> & { minutes: number };
+
+const seeds: Seed[] = [
+  { id: "lam-luk-ka", title: "ถนนลำลูกกา คลอง 7", area: "pathumThani", point: [100.786, 13.941], severity: "CRITICAL", depth: 95, minutes: 12, verified: true, roadStatus: "IMPASSABLE" },
+  { id: "thanyaburi", title: "รังสิต–นครนายก คลอง 6", area: "pathumThani", point: [100.722, 14.056], severity: "HIGH", depth: 62, minutes: 18, verified: true, roadStatus: "UNKNOWN" },
+  { id: "nong-chok", title: "ถนนเลียบคลองสิบสอง", area: "bangkok", point: [100.886, 13.86], severity: "CRITICAL", depth: 85, minutes: 24, verified: false, roadStatus: "IMPASSABLE" },
+  { id: "bang-pa-in", title: "ชุมชนริมแม่น้ำบางปะอิน", area: "ayutthaya", point: [100.574, 14.231], severity: "LOW", depth: 18, minutes: 28, verified: true, roadStatus: "PASSABLE" },
+  { id: "min-buri", title: "ตลาดมีนบุรี", area: "bangkok", point: [100.734, 13.814], severity: "HIGH", depth: 52, minutes: 36, verified: true, roadStatus: "UNKNOWN" },
+  { id: "lat-krabang", title: "ถนนลาดกระบัง", area: "bangkok", point: [100.802, 13.718], severity: "LOW", depth: 16, minutes: 41, verified: false, roadStatus: "PASSABLE" },
+  { id: "pak-kret", title: "ท่าน้ำปากเกร็ด", area: "nonthaburi", point: [100.472, 13.914], severity: "LOW", depth: 15, minutes: 46, verified: true, roadStatus: "UNKNOWN" },
+  { id: "wang-noi", title: "ตลาดวังน้อย", area: "ayutthaya", point: [100.716, 14.225], severity: "MODERATE", depth: 34, minutes: 52, verified: false, roadStatus: "UNKNOWN" },
+  { id: "sai-mai", title: "ซอยสายไหม 56", area: "bangkok", point: [100.676, 13.921], severity: "MODERATE", depth: 42, minutes: 58, verified: false, roadStatus: "IMPASSABLE" },
+  { id: "bang-phli", title: "คลองสำโรง บางพลี", area: "samutPrakan", point: [100.705, 13.606], severity: "LOW", depth: 12, minutes: 68, verified: false, roadStatus: "UNKNOWN" },
+  { id: "bang-bua-thong", title: "ถนนบางกรวย–ไทรน้อย", area: "nonthaburi", point: [100.41, 13.93], severity: "MODERATE", depth: 30, minutes: 7 * 60 + 10, verified: true, roadStatus: "PASSABLE" },
 ];
+
+export const sampleReports: SampleReport[] = seeds.map(({ minutes, ...report }) => ({ ...report, observedAt: minutesAgo(minutes) }));
+
+export function areaForPoint([lon, lat]: MapPoint): Area | null {
+  for (const [key, { bounds: [west, south, east, north] }] of Object.entries(areas) as [Area, (typeof areas)[Area]][]) {
+    if (lon >= west && lon <= east && lat >= south && lat <= north) return key;
+  }
+  return null;
+}
 
 type MapGeoJSON = Exclude<Parameters<GeoJSONSource["setData"]>[0], string>;
 

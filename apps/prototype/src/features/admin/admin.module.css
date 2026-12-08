@@ -1,0 +1,71 @@
+.layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; max-width: 1480px; margin-inline: auto; padding: 20px clamp(14px, 3.5vw, 52px) 56px; }
+.side { display: grid; align-content: start; gap: 4px; position: sticky; top: 84px; }
+.side a { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 12px; border-radius: 9px; color: #4b5d75; font-size: 14px; font-weight: 700; }
+.side a:hover { background: white; }
+.side a[aria-current="page"] { color: #1555ad; background: #eaf3ff; }
+.count { margin-left: auto; padding: 1px 7px; border-radius: 10px; color: white; background: #b82d40; font-size: 12px; font-weight: 800; }
+.content { display: grid; align-content: start; gap: 14px; min-width: 0; }
+
+.roleBar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.roleBar label { display: flex; align-items: center; gap: 6px; color: #4b5d75; font-size: 13px; font-weight: 700; }
+.roleBar select { min-height: 40px; padding: 4px 8px; border: 1px solid #c3d1e2; border-radius: 8px; background: white; font-size: 14px; font-weight: 650; }
+
+.refresh { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; color: #4b5d75; font-size: 13px; }
+.refresh strong { color: #14243c; }
+.refresh > span { display: inline-flex; align-items: center; gap: 5px; }
+
+.statGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.stat { display: grid; gap: 4px; padding: 14px; border: 1px solid #dce5ef; border-radius: 12px; background: white; }
+.stat dt { color: #4b5d75; font-size: 13px; font-weight: 700; }
+.stat dd { font-size: 28px; font-weight: 850; line-height: 1.1; }
+.statAlert { border-color: #f3c1c8; background: #fff6f7; }
+.statAlert dd { color: #a42436; }
+
+.twoPane { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); gap: 14px; align-items: start; }
+
+.caseList { display: grid; gap: 8px; }
+.caseRow { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 11px 13px; border: 1px solid #dce5ef; border-radius: 10px; background: white; }
+.caseRow:hover { border-color: #b1cdef; background: #f7fbff; }
+.caseRowAged { border-left: 4px solid #b82d40; }
+.caseMain { display: grid; gap: 3px; min-width: 0; }
+.caseMain strong { font-size: 15px; }
+.caseMain span { color: #4b5d75; font-size: 13px; }
+.caseMeta { display: grid; justify-items: end; gap: 4px; text-align: right; font-size: 12px; color: #4b5d75; }
+.aged { color: #a42436; font-weight: 800; }
+.badges { display: grid; justify-items: start; gap: 4px; }
+
+.filters { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+.filters label { display: grid; gap: 4px; font-size: 13px; font-weight: 700; color: #4b5d75; }
+.filters select { min-height: 42px; min-width: 150px; padding: 4px 8px; border: 1px solid #c3d1e2; border-radius: 8px; background: white; color: #14243c; font-size: 14px; }
+
+.teamList { display: grid; gap: 8px; }
+.team { display: grid; gap: 6px; padding: 11px 12px; border: 1px solid #dce5ef; border-radius: 10px; background: white; }
+.teamHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 800; }
+.teamPick { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-items: start; cursor: pointer; }
+.teamPick input { width: 18px; height: 18px; margin-top: 3px; accent-color: #175fc3; }
+.teamPick:has(input:disabled) { opacity: .6; cursor: not-allowed; }
+.teamPick:has(input:checked) { border-color: #175fc3; background: #eaf3ff; }
+.warnText { color: #8a5300; font-size: 12px; font-weight: 700; }
+
+.history { display: grid; gap: 0; }
+.history li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-top: 1px solid #edf1f6; font-size: 14px; }
+.history li:first-child { border-top: 0; }
+.history time { color: #4b5d75; font-size: 13px; font-weight: 700; }
+.history p { font-weight: 700; }
+.history small { display: block; color: #4b5d75; font-size: 12px; }
+
+.denied { display: grid; justify-items: start; gap: 10px; padding: 24px; border: 1px solid #dce5ef; border-radius: 12px; background: white; }
+
+@media (max-width: 1100px) {
+  .twoPane { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: minmax(0, 1fr); padding-top: 10px; }
+  .side { position: static; display: flex; overflow-x: auto; gap: 4px; scrollbar-width: none; }
+  .side a { flex: none; }
+  .statGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .caseRow { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .badges { display: flex; flex-wrap: wrap; }
+  .caseMeta { justify-items: start; text-align: left; grid-auto-flow: column; justify-content: start; gap: 10px; }
+}

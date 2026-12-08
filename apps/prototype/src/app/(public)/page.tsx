@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { FloodMapPrototype } from "../features/flood-map/flood-map-prototype";
+import { FloodMapPrototype } from "../../features/flood-map/flood-map-prototype";
 
 export const metadata: Metadata = {
-  title: "ต้นแบบแผนที่น้ำท่วม | FloodAid",
+  title: "แผนที่น้ำท่วม",
   description: "ทดลองสำรวจแผนที่น้ำท่วม FloodAid ด้วยข้อมูลจำลอง",
-  robots: { index: false, follow: false },
 };
 
 export default function FloodMapPrototypePage() {

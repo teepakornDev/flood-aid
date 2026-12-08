@@ -32,7 +32,7 @@ To run the apps in separate terminals, use `pnpm --filter @floodaid/api start:de
 |---|---|
 | Web | [localhost:3000](http://localhost:3000) |
 | Flood reports map | [localhost:3000/map](http://localhost:3000/map) |
-| Flood map prototype with sample data | [localhost:3100](http://localhost:3100) |
+| UX prototype with sample data | [localhost:3100](http://localhost:3100) |
 | New flood report | [localhost:3000/report/new](http://localhost:3000/report/new) |
 | Staff sign-in | [localhost:3000/admin/login](http://localhost:3000/admin/login) |
 | Local SOS simulation | [localhost:3000/sos/new](http://localhost:3000/sos/new) |
@@ -45,11 +45,23 @@ To run the apps in separate terminals, use `pnpm --filter @floodaid/api start:de
 
 The web home page checks API readiness on each request. It reports when the API is unreachable or PostGIS is unavailable. Refresh the page after restoring the connection.
 
-## Run the flood map prototype
+## Run the UX prototype
 
-After running `pnpm install --frozen-lockfile` at the workspace root, start [the prototype](http://localhost:3100) with `pnpm dev:prototype`. The app in `apps/prototype` uses bundled sample data and a bundled basemap, so it runs without the API or PostgreSQL.
+After running `pnpm install --frozen-lockfile` at the workspace root, start [the prototype](http://localhost:3100) with `pnpm dev:prototype`. The app in `apps/prototype` uses bundled sample data and a bundled basemap, so it runs without the API or PostgreSQL. It is for trying screens and flows, not for testing the API.
 
-The navigation and action links open the main FloodAid website, which defaults to `http://localhost:3000`. Set `NEXT_PUBLIC_FLOODAID_WEB_URL` in `apps/prototype/.env.local` before starting dev or building to use a different HTTP(S) origin. See [the example](../../apps/prototype/.env.example).
+| Route | Screen |
+|---|---|
+| `/` | Public flood map with filters, freshness labels and community road reports |
+| `/report/new` | Flood report form with location fallback, review and retry states |
+| `/sos/new` | Resident SOS form with review, received, unconfirmed and conflict states |
+| `/sos`, `/sos/[id]` | Private SOS tracking with a case ID and tracking credential |
+| `/admin` | Coordinator overview: open cases, untriaged age and team availability |
+| `/admin/sos`, `/admin/sos/[id]` | SOS queue, triage, team assignment, status changes and history |
+| `/admin/teams` | Team availability |
+
+All data stays in browser memory and resets on a full page reload. Screens share it during in-app navigation, so a request submitted on `/sos/new` appears in the staff queue. The staff area has no sign-in. A role selector switches between a coordinator and a member of one rescue team to show assignment-scoped access. A network control on each submission rehearses lost responses and server failures. The case screen can simulate a concurrent edit by another coordinator.
+
+The map page links to the main FloodAid map, which defaults to `http://localhost:3000`. Set `NEXT_PUBLIC_FLOODAID_WEB_URL` in `apps/prototype/.env.local` before starting dev or building to use a different HTTP(S) origin. See [the example](../../apps/prototype/.env.example).
 
 Build with `pnpm --filter @floodaid/prototype build` and serve that build locally with `pnpm --filter @floodaid/prototype start`.
 
